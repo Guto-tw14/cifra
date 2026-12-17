@@ -5,8 +5,9 @@
     hue-rotate(176deg) brightness(100%) contrast(98%);
 }
 
-*{
-  text-overflow: ellipsis;
+html,
+body {
+  min-width: 100%;
   overflow-x: hidden;
 }
 

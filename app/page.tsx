@@ -24,7 +24,7 @@ export default function Main() {
   );
 
   return (
-    <main className="flex flex-col p-1 gap-1 h-screen bg-bg overflow-hidden">
+    <main className="flex flex-col min-h-screen p-1 gap-1 bg-bg">
       <Header openForm={() => setFormMode("add")} searchChange={setSearch} />
 
       {form && (

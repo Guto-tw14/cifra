@@ -41,7 +41,7 @@ export function Header({
     searchChange: (value: string) => void;
 }) {
     return (
-        <header className="flex gap-6 justify-center rounded-lg h-14 items-center bg-bg-card p-1">
+        <header className="sticky top-0 z-50 flex gap-6 justify-center rounded-lg h-14 items-center bg-bg-card p-1 shadow-md">
             <div
                 className=" flex rounded-full bg-main-active h-fit align-middle
                 transition-transform duration-300 ease-in-out hover:scale-110 active:scale-110

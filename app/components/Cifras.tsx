@@ -37,7 +37,7 @@ export function ListCifras({
         return elements;
     }
     return (
-        <section className="flex flex-col gap-1 text-text-main rounded-md overflow-y-auto">
+        <section className="flex flex-col gap-1 text-text-main rounded-md">
             {cifras.map((cifra) => (
                 <div key={cifra.id} className="flex w-full">
                     <button
@@ -54,12 +54,12 @@ export function ListCifras({
                     <a
                         href={cifra.link}
                         target="_blank"
-                        className="grow flex flex-col justify-start ml-1 rounded-md bg-bg-card p-2 active:bg-bg-elevated"
+                        className="grow min-w-0 flex flex-col justify-start ml-1 rounded-md bg-bg-card p-2 active:bg-bg-elevated"
                     >
-                        <span className="text-xl">
+                        <span className="text-xl break-words whitespace-normal">
                             {markSearch(cifra.name, search)}
                         </span>
-                        <span className="text-sm text-text-subtle">
+                        <span className="text-sm text-text-subtle break-words whitespace-normal">
                             {markSearch(cifra.autor, search)}
                         </span>
                     </a>
