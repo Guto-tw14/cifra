@@ -1,14 +1,29 @@
-import { cifra } from '@/app/types'
+import { cifra, genero } from '@/app/types'
 import { Icon } from '@/app/components/Icon'
+
+function getContrastColor(hex: string) {
+    const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    if (!match) return '#ffffff';
+
+    const channels = match.slice(1).map((channel) => {
+        const value = parseInt(channel, 16) / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+
+    return luminance > 0.179 ? '#111827' : '#ffffff';
+}
 
 export function ListCifras({
     cifras,
     search,
     options,
+    generos,
 }: {
     cifras: cifra[];
     search: string;
     options: (id: string) => void;
+    generos: genero[];
 }) {
     function markSearch(text: string, search: string) {
         if (search.trim() == '') {
@@ -38,33 +53,53 @@ export function ListCifras({
     }
     return (
         <section className="flex flex-col gap-1 text-text-main rounded-md">
-            {cifras.map((cifra) => (
-                <div key={cifra.id} className="flex w-full">
-                    <button
-                        onClick={() => {options(cifra.id)}}
-                        className="rounded-lg bg-bg-card active:bg-bg-elevated p-2 min-w-14"
+            {cifras.map((cifra) => {
+                const genero = generos.find((item) => item.id == cifra.generoId);
+
+                return (
+                    <div
+                        key={cifra.id}
+                        className="flex w-full gap-1"
                     >
-                        <Icon
-                            x={40}
-                            y={40}
-                            src="/ellipsis-vertical-solid-full.svg"
-                            alt="Editar"
-                        ></Icon>
-                    </button>
-                    <a
-                        href={cifra.link}
-                        target="_blank"
-                        className="grow min-w-0 flex flex-col justify-start ml-1 rounded-md bg-bg-card p-2 active:bg-bg-elevated"
-                    >
-                        <span className="text-xl break-words whitespace-normal">
-                            {markSearch(cifra.name, search)}
-                        </span>
-                        <span className="text-sm text-text-subtle break-words whitespace-normal">
-                            {markSearch(cifra.autor, search)}
-                        </span>
-                    </a>
-                </div>
-            ))}
+                        <button
+                            onClick={() => {options(cifra.id)}}
+                            className="rounded-lg bg-bg-card active:bg-bg-elevated p-2 min-w-14"
+                        >
+                            <Icon
+                                x={40}
+                                y={40}
+                                src="/ellipsis-vertical-solid-full.svg"
+                                alt="Editar"
+                            ></Icon>
+                        </button>
+                        <a
+                            href={cifra.link}
+                            target="_blank"
+                            className="grow min-w-0 flex flex-col justify-start rounded-md bg-bg-card p-2 active:bg-bg-elevated"
+                        >
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xl break-words whitespace-normal">
+                                    {markSearch(cifra.name, search)}
+                                </span>
+                                {genero && (
+                                    <span
+                                        className="inline-flex max-w-full rounded-full px-2 py-0.5 text-xs font-semibold break-words"
+                                        style={{
+                                            backgroundColor: genero.color,
+                                            color: getContrastColor(genero.color),
+                                        }}
+                                    >
+                                        {markSearch(genero.name, search)}
+                                    </span>
+                                )}
+                            </div>
+                            <span className="text-sm text-text-subtle break-words whitespace-normal">
+                                {markSearch(cifra.autor, search)}
+                            </span>
+                        </a>
+                    </div>
+                );
+            })}
         </section>
     );
 }

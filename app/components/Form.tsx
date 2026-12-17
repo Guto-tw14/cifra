@@ -1,5 +1,5 @@
 import React, { ChangeEvent, useState } from "react";
-import { cifraFields, type cifraFormData } from "@/app/types";
+import { cifraFields, type cifraFormData, type genero } from "@/app/types";
 import { type cifraFormErrors } from "@/app/types";
 import { type cifraFormTouched } from "@/app/types";
 
@@ -31,18 +31,30 @@ export function Form({
   closeForm,
   submitForm,
   filledFields,
+  generos,
+  addGenero,
+  updateGenero,
 }: {
   closeForm: () => void;
   submitForm: (data: cifraFormData) => void;
   filledFields?: cifraFields;
+  generos: genero[];
+  addGenero: (name: string, color: string) => Promise<genero>;
+  updateGenero: (id: string, color: string) => Promise<void>;
 }) {
   const [formData, setFormData] = useState<cifraFormData>({
     name: filledFields?.name ?? "",
     link: filledFields?.link ?? "",
     autor: filledFields?.autor ?? "",
+    generoId: filledFields?.generoId ?? "",
   });
   const [errors, setErrors] = useState<cifraFormErrors>({});
   const [touched, setTouched] = useState<cifraFormTouched>({});
+  const [creatingGenero, setCreatingGenero] = useState(false);
+  const [newGeneroName, setNewGeneroName] = useState("");
+  const [newGeneroColor, setNewGeneroColor] = useState("#06b6d4");
+
+  const selectedGenero = generos.find((genero) => genero.id == formData.generoId);
 
   function validateForm(): boolean {
     const tempErrors: cifraFormErrors = {};
@@ -139,6 +151,75 @@ export function Form({
               )}
             </label>
           ))}
+          <div className="flex flex-col gap-2">
+            <label htmlFor="generoId">Gênero</label>
+            <div className="flex gap-2">
+              <select
+                id="generoId"
+                name="generoId"
+                value={formData.generoId ?? ""}
+                onChange={(e) => setFormData({ ...formData, generoId: e.target.value || undefined })}
+                className="min-w-0 flex-1 border border-border-subtle rounded-md p-1 bg-bg-card text-text-main focus:outline-0 focus:border-border"
+              >
+                <option value="">Sem gênero</option>
+                {generos.map((genero) => (
+                  <option key={genero.id} value={genero.id}>{genero.name}</option>
+                ))}
+              </select>
+              {selectedGenero && (
+                <div className="w-12 self-stretch shrink-0 overflow-hidden rounded-md border border-border-subtle">
+                  <input
+                    type="color"
+                    value={selectedGenero.color}
+                    onChange={(e) => updateGenero(selectedGenero.id, e.target.value)}
+                    aria-label="Cor do gênero selecionado"
+                    className="color-picker h-full w-full cursor-pointer"
+                  />
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setCreatingGenero((open) => !open)}
+                className="rounded-md border border-border px-3 active:bg-bg-elevated"
+                aria-label="Adicionar gênero"
+                title="Adicionar gênero"
+              >
+                +
+              </button>
+            </div>
+            {creatingGenero && (
+              <div className="flex gap-2">
+                <input
+                  value={newGeneroName}
+                  onChange={(e) => setNewGeneroName(e.target.value)}
+                  placeholder="Nome do novo gênero"
+                  className="min-w-0 flex-1 rounded-md border border-border-subtle p-1 focus:outline-0"
+                />
+                <div className="w-12 self-stretch shrink-0 overflow-hidden rounded-md border border-border-subtle">
+                  <input
+                    type="color"
+                    value={newGeneroColor}
+                    onChange={(e) => setNewGeneroColor(e.target.value)}
+                    aria-label="Cor do novo gênero"
+                    className="color-picker h-full w-full cursor-pointer"
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={!newGeneroName.trim()}
+                  onClick={async () => {
+                    const genero = await addGenero(newGeneroName, newGeneroColor);
+                    setFormData((old) => ({ ...old, generoId: genero.id }));
+                    setNewGeneroName("");
+                    setCreatingGenero(false);
+                  }}
+                  className="rounded-md bg-main px-3 text-black disabled:opacity-50"
+                >
+                  Criar
+                </button>
+              </div>
+            )}
+          </div>
         </section>
         <div className="flex justify-center gap-5">
           <button

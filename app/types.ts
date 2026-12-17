@@ -1,8 +1,15 @@
+export type genero = {
+    id: string;
+    name: string;
+    color: string;
+};
+
 export type cifra = {
     id: string;
     name: string;
     link: string;
     autor: string;
+    generoId?: string;
 };
 
 export type cifraFormData = Omit<cifra, 'id'>;

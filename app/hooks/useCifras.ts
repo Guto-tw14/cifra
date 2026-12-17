@@ -25,6 +25,7 @@ export function useCifras() {
             name: values.name,
             link: linkProtocol(values.link),
             autor: values.autor || 'desconhecido',
+            generoId: values.generoId || undefined,
         };
         await db.cifras.add(cifra);
 
@@ -43,6 +44,7 @@ export function useCifras() {
             name: values.name,
             link: linkProtocol(values.link),
             autor: values.autor || 'desconhecido',
+            generoId: values.generoId || undefined,
         };
         await db.cifras.update(id, updatedCifra);
         setCifras((old) =>
