@@ -20,10 +20,10 @@ export function useGeneros() {
         return genero;
     }
 
-    async function updateGenero(id: string, color: string) {
-        await db.generos.update(id, { color });
+    async function updateGenero(id: string, name: string, color: string) {
+        await db.generos.update(id, { name: name.trim(), color });
         setGeneros((old) =>
-            old.map((genero) => genero.id == id ? { ...genero, color } : genero),
+            old.map((genero) => genero.id == id ? { ...genero, name: name.trim(), color } : genero),
         );
     }
 

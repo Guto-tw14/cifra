@@ -19,6 +19,10 @@ export function useCifras() {
         });
     }, []);
 
+    async function refreshCifras() {
+        setCifras(await db.cifras.toArray());
+    }
+
     async function addCifra(values: cifraFormData) {
         const cifra: cifra = {
             id: crypto.randomUUID(),
@@ -52,5 +56,5 @@ export function useCifras() {
         );
     }
 
-    return { cifras, addCifra, deleteCifra, editCifra };
+    return { cifras, addCifra, deleteCifra, editCifra, refreshCifras };
 }

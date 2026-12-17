@@ -17,8 +17,8 @@ export default function Main() {
   const [genreFilters, setGenreFilters] = useState<string[]>([]);
   const [selectedCifra, setSelectedCifra] = useState<string | null>(null);
 
-  const { cifras, addCifra, deleteCifra, editCifra } = useCifras();
-  const { generos, addGenero, updateGenero } = useGeneros();
+  const { cifras, addCifra, deleteCifra, editCifra, refreshCifras } = useCifras();
+  const { generos, addGenero, updateGenero, deleteGenero } = useGeneros();
 
   const filterCifras = cifras.filter((cifra) => {
     const genero = generos.find((item) => item.id == cifra.generoId);
@@ -50,6 +50,10 @@ export default function Main() {
           generos={generos}
           addGenero={addGenero}
           updateGenero={updateGenero}
+          deleteGenero={async (id) => {
+            await deleteGenero(id);
+            await refreshCifras();
+          }}
           submitForm={async (values) => {
             if (form == "edit" && selectedCifra) {
               await editCifra(selectedCifra, values);
